@@ -71,19 +71,13 @@ const imageUses = [
 
 const portraitUses = [
   ["business-suit", "專業西裝形象照"],
-  ["smart-casual", "商務休閒形象"],
-  ["younger-pro", "專業自然年輕化"],
-  ["natural-retouch", "自然美肌精神照"],
-  ["resume-headshot", "履歷／證件形象照"],
-  ["realtor-brand", "房仲個人品牌照"],
+  ["smart-casual", "休閒商務"],
+  ["resume-headshot", "履歷／證件照"],
+  ["realtor-suit", "房仲個人品牌（西裝）"],
+  ["realtor-polo", "房仲個人品牌（POLO）"],
   ["executive", "高階主管形象照"],
-  ["luxury-editorial", "精品雜誌人像"],
-  ["cinematic", "電影質感人像"],
-  ["korean-clean", "韓系清透形象"],
-  ["japanese-natural", "日系自然人像"],
-  ["outdoor-lifestyle", "戶外陽光生活照"],
-  ["sporty", "運動活力形象照"],
-  ["formal-event", "正式禮服／宴會造型"],
+  ["outdoor-lifestyle", "戶外陽光照"],
+  ["formal-event", "正式禮服／會場造型"],
 ] as const;
 
 const visualStyleOptions = [
@@ -197,33 +191,21 @@ const imageDirections: Record<string, string> = {
 
 const portraitDirections: Record<string, string> = {
   "business-suit":
-    "換成合身專業商務套裝。男性使用深藍或炭灰西裝、素色襯衫與低調領帶；女性使用俐落西裝外套搭配襯衫、長褲或及膝裙。西裝外套左胸別上小巧精緻的金色金屬『太平洋房屋』徽章，字樣使用正確繁體中文，不得變形或改字。採柔和影棚光與乾淨中性背景。",
+    "換成合身專業西裝套裝。男性搭配長褲、素色襯衫與低調領帶；女性搭配俐落西裝外套、襯衫與剪裁合宜的裙裝或長褲。使用柔和棚拍光，呈現年輕、有精神且專業的形象。",
   "smart-casual":
-    "改為有親和力的商務休閒造型。男性使用襯衫或針織上衣搭配西裝外套；女性使用簡潔襯衫、針織上衣或柔和色西裝外套。保持自然、可靠、不過度正式。",
-  "younger-pro":
-    "製作精神、俐落的專業形象照，採合身商務服裝、柔和正面光與乾淨背景；穿著西裝外套時，在左胸別上小巧精緻的金色金屬『太平洋房屋』徽章，字樣使用正確繁體中文，不得變形或改字。年輕化只依選定的面貌或形象氣質處理。",
-  "natural-retouch":
-    "製作乾淨、自然、有精神的人像，保留原本服裝與場景；膚質與面貌分別依本次選定的設定處理。",
+    "換成俐落、有親和力的商務休閒造型。男性使用襯衫、針織上衣或休閒西裝外套；女性使用簡潔襯衫、針織上衣或柔和色外套。整體年輕、自然、可靠，不過度正式。",
   "resume-headshot":
-    "製作履歷與專業平台適用的大頭照，正面或微側角度、肩膀以上構圖、表情自然自信、服裝端正、背景乾淨，光線均勻且不產生過度戲劇化陰影。",
-  "realtor-brand":
-    "製作親切可信的房仲個人品牌照，穿著合身商務服裝，並在西裝外套左胸別上小巧精緻的金色金屬『太平洋房屋』徽章；徽章字樣使用正確繁體中文，清楚但不搶過人物主體，不得變形、改字或擴大成廣告Logo。姿態自然有自信，採明亮乾淨的專業環境或中性影棚背景；除指定徽章外，不得自行加入其他Logo、名牌、電話、建築或文字。",
+    "製作履歷或證件用途的正式人像，正面或輕微側身、肩膀以上、服裝端正、表情自然有精神、光線均勻、背景乾淨。不得加入姓名、公司或裝飾文字。",
+  "realtor-suit":
+    "製作親切可信的房仲個人品牌照。穿著深藍色西裝套裝：男性搭配長褲、白襯衫與低調領帶；女性搭配白色上衣與剪裁合宜的及膝短裙。西裝左胸配戴精緻金色金屬別章，別章以正確繁體中文黑體字清楚標示『太平洋房屋』，不得變形或改字。姿態自然自信，使用明亮專業的影棚或辦公空間。",
+  "realtor-polo":
+    "製作親切有活力的房仲個人品牌照。穿著合身深藍色POLO衫：男性搭配俐落長褲，女性搭配剪裁合宜的及膝短裙。POLO衫左胸配戴精緻金色金屬別章，別章以正確繁體中文黑體字清楚標示『太平洋房屋』，不得變形或改字。姿態自然大方，呈現專業、年輕與容易親近的感覺。",
   executive:
-    "製作沉穩可靠的高階主管形象照，使用深色高質感商務套裝、簡潔姿態、精準輪廓光與低彩度辦公室或影棚背景，呈現領導力但不過度嚴肅。",
-  "luxury-editorial":
-    "製作低調精品雜誌風人像，服裝剪裁俐落、色彩克制，使用柔和側光、細緻陰影、大量留白與高級灰或暖米色背景，保留真實皮膚與本人辨識度。",
-  cinematic:
-    "製作電影感寫實人像，使用具有層次的主光與輪廓光、適度景深及電影色調；畫面可有氣氛但不得讓臉部過暗、變形或失去真實辨識度。",
-  "korean-clean":
-    "製作韓系清透形象照，使用柔和明亮光線、乾淨淺色背景、簡約服裝與自然妝髮；膚質清透但保留真實紋理。臉型只依本次選定的面貌處理。",
-  "japanese-natural":
-    "製作日系自然人像，使用柔和日光、低飽和暖色、生活感構圖與簡潔服裝，表情自然親切，畫面安靜清爽並保留本人真實特徵。",
+    "製作沉穩可靠的高階主管形象照，使用深色高質感商務套裝、挺拔而自然的姿態、精準柔和的輪廓光，以及低彩度辦公室或影棚背景，呈現年輕、幹練與領導力。",
   "outdoor-lifestyle":
-    "製作戶外陽光生活形象照，使用自然日光、柔和背景散景與輕鬆姿態；服裝乾淨有精神，背景不得自行加入未指定地標、建築或他人。",
-  sporty:
-    "製作健康有活力的運動形象照，換成合身但不暴露的運動服裝，姿態自然有自信，使用明亮動感光線；不得誇大肌肉、改變身形比例或生成未指定器材。",
+    "製作戶外陽光形象照，使用自然日光、柔和背景散景、乾淨休閒服裝與輕鬆有自信的姿態。未提供的地標、建築、器材或其他人物不得加入。",
   "formal-event":
-    "換成正式宴會造型。男性使用合身深色西裝或晚宴服；女性使用剪裁典雅、端莊不暴露的洋裝或套裝。搭配柔和正式燈光與簡潔高雅背景。",
+    "換成正式禮服或會場造型。男性使用合身深色西裝或晚宴服；女性使用剪裁典雅、端莊不暴露的禮服或套裝。搭配柔和正式燈光與簡潔高雅的會場或影棚背景。",
 };
 
 const portraitSkinDirections: Record<string, string> = {
@@ -252,32 +234,27 @@ const portraitFaceDirections: Record<string, string> = {
 };
 
 const portraitLookDirections: Record<string, string> = {
-  保留原本氣質: "維持原照片中的氣質與個人特色，只提升精神與整潔度；年齡感依面貌選項處理。",
-  "自然年輕3至5歲":
-    "以儀容、光線及精神感呈現自然年輕約3至5歲的氣質；臉型與眼周修飾依本次面貌選項處理，不童顏化或換臉。",
-  "明顯年輕5至8歲":
-    "以儀容、光線及精神感呈現明顯年輕約5至8歲的氣質；臉型與眼周修飾依本次面貌選項處理，維持本人主要五官特色。",
-  帥氣俐落:
-    "呈現成熟帥氣、乾淨俐落、有精神的形象，以服裝剪裁、髮型整理、姿態及光線加強魅力；臉型依面貌選項處理。",
-  優雅氣質:
-    "呈現自然優雅、端莊、有氣質的形象，以柔和光線、儀容、姿態與服裝質感提升整體氛圍；臉型依面貌選項處理。",
+  保留原本氣質:
+    "維持本人原有氣質與年齡感，只提升精神、整潔度與拍攝質感；美肌和面貌仍依本次選項清楚完成。",
+  年輕帥氣:
+    "適用男性：整體視覺年齡自然年輕約5至8歲，明顯改善疲態與鬆弛感，讓眉眼有神、臉部輪廓俐落、儀容乾淨，呈現年輕、帥氣且有自信的形象。效果必須看得出來，但仍可辨認為本人。",
+  年輕美麗:
+    "適用女性：整體視覺年齡自然年輕約5至8歲，明顯改善疲態與鬆弛感，整理眉眼與自然妝感，使輪廓精緻、氣色明亮，呈現年輕、漂亮、有氣質或可愛的形象。效果必須看得出來，但仍可辨認為本人。",
   親切溫暖:
-    "呈現親切、溫暖、容易接近的氣質，使用柔和眼神、自然表情與明亮光線。",
+    "使用柔和眼神、自然笑容、明亮光線與放鬆姿態，呈現親切、溫暖、容易接近且有精神的形象。",
   自信幹練:
-    "呈現自信、專業、幹練且可信任的形象，以眼神、挺拔姿態、服裝與光線塑造，不得改變臉部結構。",
+    "使用清楚有神的眼神、挺拔姿態、俐落造型與專業光線，呈現自信、幹練、可信任且具領導感的形象。",
 };
 
-const portraitHairDirections: Record<string, string> = {
-  年輕化時自然加深髮色:
-    "若選擇年輕化，將白髮自然減少約50%至70%，髮色調整為帶有層次的自然黑或深棕色；若未選擇年輕化則保留原髮色。不得使用死黑色塊或改變髮際線；髮型依本次髮型選項處理。",
-  保留原髮色:
-    "完整保留原照片髮色與白髮比例，只整理零亂髮絲並改善光澤。",
-  自然減少白髮:
-    "適度減少約40%至60%的白髮，保留少量自然銀白層次，使髮色較年輕但不突兀。",
-  自然黑髮:
-    "將髮色調整為具有真實明暗層次的自然黑色，避免過度濃黑或像假髮。",
-  深棕髮色:
-    "將髮色調整為低調自然的深棕色，與膚色、眉毛及整體光線協調。",
+const realisticPortraitStyle = "不使用Q版（寫實形象照）";
+const portraitCharacterDirections: Record<string, string> = {
+  [realisticPortraitStyle]: "維持寫實商業人像攝影效果。",
+  "3D盲盒公仔風":
+    "轉換成精緻3D盲盒收藏公仔，使用討喜的Q版頭身比例、細緻立體材質與柔和棚拍光；保留本人具辨識度的臉部特色、髮型、眼鏡與服裝重點。",
+  "日系手繪插畫風（吉卜力／水彩治癒感）":
+    "轉換成溫暖的日系手繪水彩插畫，線條柔和、色彩清新、帶紙張與筆觸質感；保留本人具辨識度的臉部特色、髮型、眼鏡與服裝重點。",
+  "扁平向量貼圖風（LINE貼圖／商業吉祥物）":
+    "轉換成清楚活潑的扁平向量Q版人物，使用簡潔輪廓、乾淨色塊與易辨識表情，適合LINE貼圖或商業吉祥物；保留本人具辨識度的臉部特色、髮型、眼鏡與服裝重點。",
 };
 
 const originalHairstyle = "保留原髮型，只整理髮絲";
@@ -359,7 +336,7 @@ const initial: FormData = {
   portraitFace: "自然原貌",
   portraitLook: "保留原本氣質",
   portraitHairstyle: originalHairstyle,
-  portraitHair: "年輕化時自然加深髮色",
+  portraitCharacterStyle: realisticPortraitStyle,
   portraitSmile: "自然微笑",
   fontStyle: "現代粗黑體",
 };
@@ -425,6 +402,14 @@ export default function Home() {
     setData((current) => ({
       ...current,
       portraitGender: value,
+      portraitLook:
+        value === "男性造型" &&
+        ["保留原本氣質", "年輕美麗"].includes(current.portraitLook)
+          ? "年輕帥氣"
+          : value === "女性造型" &&
+              ["保留原本氣質", "年輕帥氣"].includes(current.portraitLook)
+            ? "年輕美麗"
+            : current.portraitLook,
       portraitHairstyle:
         (value === "男性造型" && femaleHairstyles.includes(current.portraitHairstyle as typeof femaleHairstyles[number])) ||
         (value === "女性造型" && maleHairstyles.includes(current.portraitHairstyle as typeof maleHairstyles[number]))
@@ -436,11 +421,46 @@ export default function Home() {
     setData((current) => ({
       ...current,
       portraitHairstyle: value,
+      portraitLook: maleHairstyles.includes(value as typeof maleHairstyles[number]) &&
+        ["保留原本氣質", "年輕美麗"].includes(current.portraitLook)
+        ? "年輕帥氣"
+        : femaleHairstyles.includes(value as typeof femaleHairstyles[number]) &&
+            ["保留原本氣質", "年輕帥氣"].includes(current.portraitLook)
+          ? "年輕美麗"
+          : current.portraitLook,
       portraitGender: maleHairstyles.includes(value as typeof maleHairstyles[number])
         ? "男性造型"
         : femaleHairstyles.includes(value as typeof femaleHairstyles[number])
           ? "女性造型"
           : current.portraitGender,
+    }));
+  };
+  const changePortraitLook = (value: string) => {
+    setData((current) => ({
+      ...current,
+      portraitLook: value,
+      portraitGender:
+        value === "年輕帥氣"
+          ? "男性造型"
+          : value === "年輕美麗"
+            ? "女性造型"
+            : current.portraitGender,
+      portraitHairstyle:
+        (value === "年輕帥氣" &&
+          femaleHairstyles.includes(
+            current.portraitHairstyle as typeof femaleHairstyles[number],
+          )) ||
+        (value === "年輕美麗" &&
+          maleHairstyles.includes(
+            current.portraitHairstyle as typeof maleHairstyles[number],
+          ))
+          ? originalHairstyle
+          : current.portraitHairstyle,
+      portraitSkin:
+        ["年輕帥氣", "年輕美麗"].includes(value) &&
+        current.portraitSkin === "不修飾"
+          ? "專業精緻美肌"
+          : current.portraitSkin,
     }));
   };
   const hairstyleGroups =
@@ -503,29 +523,29 @@ export default function Home() {
       const lookDirection =
         portraitLookDirections[data.portraitLook] ||
         portraitLookDirections["保留原本氣質"];
-      const hairDirection =
-        portraitHairDirections[data.portraitHair] ||
-        portraitHairDirections["年輕化時自然加深髮色"];
+      const characterDirection =
+        portraitCharacterDirections[data.portraitCharacterStyle] ||
+        portraitCharacterDirections[realisticPortraitStyle];
       const hairstyleDirection =
         portraitHairstyleDirections[data.portraitHairstyle] ||
         portraitHairstyleDirections[originalHairstyle];
       const hairstyleRule =
         data.portraitHairstyle === originalHairstyle
-          ? `【髮型】\n${hairstyleDirection}`
-          : `【髮型修改｜務必看得出變化】\n將原照片的髮型改成「${data.portraitHairstyle}」：${hairstyleDirection}這是明確的換髮型要求，不只是梳整、提亮或換髮色。請依目標造型調整頭髮長度、分線、捲度、層次或紮髮方式；需要長髮時可合理延長頭髮。髮型以本段為準，優先於情境中籠統的妝髮描述；保留本人臉孔與自然髮際線，完成後應能直接看出選定髮型。`;
+          ? hairstyleDirection
+          : `將髮型明確改成「${data.portraitHairstyle}」：${hairstyleDirection}完成後必須一眼看得出髮型已改變，不得只整理髮絲。`;
       const smileDirection =
         portraitSmileDirections[data.portraitSmile] ||
         portraitSmileDirections["自然微笑"];
       return joinPromptSections(
-        "你是一位專業人像攝影師、造型師與人像修圖師。",
+        "你是一位專業人像攝影師、造型師、人像修圖師與角色設計師。",
         `請使用本次上傳的本人照片製作「${title}」。未上傳清晰本人照片時先要求補充，不得生成替代人物。`,
-        hairstyleRule,
-        `【美肌效果｜只執行選定等級】\n${skinDirection}`,
-        `【面貌風格｜只執行選定的一項】\n${faceDirection}`,
-        `【其他設定】\n情境：${direction}\n性別造型：${data.portraitGender}\n構圖：${data.portraitFraming}\n背景：${data.portraitBackground}\n氣質：${lookDirection}\n髮色：${hairDirection}\n表情：${smileDirection}`,
-        `【人物與資料邊界】\n- 以原照片為人物依據，保留本人核心五官與辨識度；已選的面貌、美肌與髮型效果仍須清楚完成，不因保真要求而省略。\n- 臉型只由本次選定的面貌風格決定，膚質只由美肌選項決定。\n- 髮型決定頭髮造型，髮色選項只決定顏色。\n- 除所選情境明確要求外，不加入未提供的人物、文字、Logo、名牌、電話、QR Code、地標或物件。\n- 不套用未選取的面貌、美肌、氣質、髮型、髮色或笑容提示。`,
+        `【情境與構圖】\n${direction}\n性別造型：${data.portraitGender}\n構圖：${data.portraitFraming}\n背景：${data.portraitBackground}`,
+        `【人物修飾】\n美肌：${skinDirection}\n面貌：${faceDirection}\n氣質：${lookDirection}\n表情：${smileDirection}\n髮型：${hairstyleRule}`,
+        data.portraitCharacterStyle !== realisticPortraitStyle &&
+          `【Q版人物風格】\n${characterDirection}\n服裝、氣質、表情、髮型及面貌修飾仍依上述選項呈現；以所選Q版媒材表現，不要求保留寫實皮膚紋理。`,
+        `【執行原則】\n- 本人照片是人物依據，成品仍須認得是同一人，但不得因保守而讓選定的年輕化、美化、面貌或髮型看不出改變。\n- 選「年輕帥氣」時男性必須明顯更年輕、帥氣；選「年輕美麗」時女性必須明顯更年輕、漂亮且可帶自然可愛感。\n- 只執行本次選定的設定，不疊加未選項目。\n- 除情境明確要求的服裝與太平洋房屋別章外，不加入未提供的人物、姓名、電話、QR Code、地標、Logo或其他文字。`,
         `【其他需求】\n${portraitNotes}`,
-        "【輸出檢查】只確認本次選定效果已呈現，且沒有互相抵觸、換臉、塑膠肌或未提供元素。",
+        "【輸出檢查】確認選定效果清楚可見、人物仍可辨認，且沒有互相抵觸、塑膠肌或未提供元素。",
       );
     }
     const resolvedSize =
@@ -1042,7 +1062,7 @@ export default function Home() {
                     <div>
                       <h3 className="font-black text-[#171717]">人像修改規格</h3>
                       <p className="text-xs text-[#666666]">
-                        設定美肌、面貌、氣質、髮型、髮色、笑容、造型、構圖與背景
+                        設定美肌、面貌、氣質、髮型、Q版風格、笑容、造型、構圖與背景
                       </p>
                     </div>
                   </div>
@@ -1174,23 +1194,13 @@ export default function Home() {
                       <span className="field-label">形象氣質</span>
                       <Select
                         value={data.portraitLook}
-                        onValueChange={(value) =>
-                          setField("portraitLook", value)
-                        }
+                        onValueChange={changePortraitLook}
                       >
                         <SelectTrigger className="h-11 w-full rounded-xl border-black/15 bg-white text-[#171717]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {[
-                            "保留原本氣質",
-                            "自然年輕3至5歲",
-                            "明顯年輕5至8歲",
-                            "帥氣俐落",
-                            "優雅氣質",
-                            "親切溫暖",
-                            "自信幹練",
-                          ].map((item) => (
+                          {Object.keys(portraitLookDirections).map((item) => (
                             <SelectItem key={item} value={item}>
                               {item}
                             </SelectItem>
@@ -1224,24 +1234,18 @@ export default function Home() {
                       </p>
                     </label>
                     <label>
-                      <span className="field-label">髮色處理</span>
+                      <span className="field-label">Q版人物風格</span>
                       <Select
-                        value={data.portraitHair}
+                        value={data.portraitCharacterStyle || realisticPortraitStyle}
                         onValueChange={(value) =>
-                          setField("portraitHair", value)
+                          setField("portraitCharacterStyle", value)
                         }
                       >
                         <SelectTrigger className="h-11 w-full rounded-xl border-black/15 bg-white text-[#171717]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          {[
-                            "年輕化時自然加深髮色",
-                            "保留原髮色",
-                            "自然減少白髮",
-                            "自然黑髮",
-                            "深棕髮色",
-                          ].map((item) => (
+                          {Object.keys(portraitCharacterDirections).map((item) => (
                             <SelectItem key={item} value={item}>
                               {item}
                             </SelectItem>
