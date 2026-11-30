@@ -67,6 +67,8 @@ const imageUses = [
   ["exclusive", "專任委託海報"],
   ["new-listing", "新物件開箱海報"],
   ["personal-brand", "個人品牌＋物件海報"],
+  ["festival-card", "節日賀圖"],
+  ["greeting-card", "問候圖卡"],
 ] as const;
 
 const portraitUses = [
@@ -313,7 +315,13 @@ const portraitSmileDirections: Record<string, string> = {
   沉穩不笑: "嘴唇自然閉合，表情沉穩有精神，不嚴肅僵硬。",
 };
 
+const greetingTypes = ["節日", "早安", "日安", "晚安", "生日"];
 const initial: FormData = {
+  greetingType: "",
+  greetingFestival: "",
+  greetingName: "",
+  greetingPhone: "",
+  greetingMessage: "",
   propertyData: "",
   contactName: "",
   phone: "",
@@ -374,6 +382,8 @@ export default function Home() {
   const [mode, setMode] = useState<Mode>("copy");
   const [useCase, setUseCase] = useState("listing");
   const [data, setData] = useState<FormData>(initial);
+  const isGreeting = mode === "image" && ["festival-card", "greeting-card"].includes(useCase);
+  const greetingType = data.greetingType || (useCase === "festival-card" ? "節日" : "早安");
   const [copied, setCopied] = useState(false);
   const [profileReady, setProfileReady] = useState(false);
   const uses =
@@ -583,6 +593,21 @@ export default function Home() {
     const imageRules = `【製圖限制】\n物件、人物、地圖、捷運圖、地標與周邊景物只可用對應的實際附件；缺哪類就省略哪類，不得生成、重畫、用示意圖替代或預留位置。沒有照片時只用純色、抽象裝飾及已核實文字。物件照只按設定微調曝光與色彩，不改建築、格局、比例、固定設施、屋況、景觀及周邊。人物風格僅可套用在已上傳的人像；選「無人物照片」則省略人物。\n物件資料內的標語一律不採用；只按上方行動標語設定放一句，不重複、不混入其他標語；選定或自訂的標語若與事實或法規衝突就省略。`;
     const qrCodeRules = `【QR Code】有原圖才預留安全區，生成後以獨立圖層貼原圖；只可等比例縮放與定位，禁止重畫、裁切、旋轉、變形、換色、濾鏡、壓縮、遮蓋或改留白。交付前實掃比對原碼；無法驗證就不交付。無原圖就省略。`;
 
+    if (isGreeting) {
+      const cardFields = [
+        ["節日名稱", greetingType === "節日" ? data.greetingFestival : ""],
+        ["姓名", data.greetingName],
+        ["電話", data.greetingPhone],
+        ["祝福語", data.greetingMessage],
+      ].filter(([, value]) => value.trim()).map(([label, value]) => `${label}：${value.trim()}`);
+      return joinPromptSections(
+        `製作「${title}」，類型：${greetingType}。使用台灣繁體中文，依問候類型與祝福語安排主標、配色及抽象裝飾，文字清楚易讀。`,
+        `尺寸：${resolvedSize}\n風格：${data.style}\n配色：${resolvedColors}\n字體：${data.fontStyle}\n人物照片修飾：${data.portraitRetouch}`,
+        cardFields.length > 0 && cardFields.join("\n"),
+        "姓名、電話與祝福語照原文排版，未填就省略；不自行指定節日名稱。不帶入物件資料或銷售標語。只使用實際提供的照片，不生成替代人物、地圖、地標或物件；沒有照片時只用色塊、抽象裝飾及文字。人物修飾只套用於提供的人像；若選無人物照片則省略人物。",
+        qrCodeRules,
+      );
+    }
     return joinPromptSections(
       "你是一位具有15年以上經驗、熟悉台灣房地產廣告的專業平面設計總監。",
       `請依照以下資料製作「${title}」。`,
@@ -593,7 +618,7 @@ export default function Home() {
       imageRules,
       qrCodeRules,
     );
-  }, [mode, useCase, data, uses]);
+  }, [mode, useCase, data, uses, isGreeting, greetingType]);
 
   async function copyPrompt() {
     await navigator.clipboard.writeText(prompt);
@@ -844,6 +869,34 @@ export default function Home() {
                       <p className="text-xs text-[#666666]">設定尺寸、風格、配色與照片調整方式</p>
                     </div>
                   </div>
+                  {isGreeting && (
+                    <div className="mt-5 grid gap-4 md:grid-cols-3">
+                      <label>
+                        <span className="field-label">問候類型</span>
+                        <select className="h-11 w-full rounded-xl border bg-white px-3" value={greetingType} onChange={(e) => setField("greetingType", e.target.value)}>
+                          {greetingTypes.map((item) => <option key={item}>{item}</option>)}
+                        </select>
+                      </label>
+                      {greetingType === "節日" && (
+                        <label>
+                          <span className="field-label">節日名稱</span>
+                          <Input value={data.greetingFestival} onChange={(e) => setField("greetingFestival", e.target.value)} placeholder="例如：中秋節（選填）" />
+                        </label>
+                      )}
+                      <label>
+                        <span className="field-label">姓名（選填）</span>
+                        <Input value={data.greetingName} onChange={(e) => setField("greetingName", e.target.value)} />
+                      </label>
+                      <label>
+                        <span className="field-label">電話（選填）</span>
+                        <Input type="tel" value={data.greetingPhone} onChange={(e) => setField("greetingPhone", e.target.value)} />
+                      </label>
+                      <label className="md:col-span-3">
+                        <span className="field-label">祝福語（選填）</span>
+                        <Input value={data.greetingMessage} onChange={(e) => setField("greetingMessage", e.target.value)} placeholder="例如：祝您平安順心，每天都有好心情！" />
+                      </label>
+                    </div>
+                  )}
                   <div className="mt-5 grid gap-4 md:grid-cols-3">
                     <label>
                       <span className="field-label">尺寸比例</span>
