@@ -68,6 +68,7 @@ const imageUses = [
   ["new-listing", "新物件開箱海報"],
   ["personal-brand", "個人品牌＋物件海報"],
   ["festival-card", "節日賀圖"],
+  ["room-makeover", "房屋空間變裝"],
   ["greeting-card", "問候圖卡"],
 ] as const;
 
@@ -315,6 +316,12 @@ const portraitSmileDirections: Record<string, string> = {
   沉穩不笑: "嘴唇自然閉合，表情沉穩有精神，不嚴肅僵硬。",
 };
 
+const roomEdits = [
+  ["修改角度", "只做輕微水平旋轉與垂直線校正，不換機位、視角或焦段，不補出畫面外空間。"],
+  ["調整光線", "自然調整曝光、白平衡和陰影，不增設光源、門窗或更換窗外景觀。"],
+  ["清光雜物", "清除可移動的雜物；保留固定櫃體、冷氣、衛浴與裝置。被遮住且無法辨識的結構不得猜測。"],
+  ["生成家具", "加入符合空間比例的可移動家具，保留門扇開啟範圍、窗戶與走道；不得新增固定隔間或裝修。"],
+] as const;
 const greetingTypes = ["節日", "早安", "日安", "晚安", "生日"];
 const initial: FormData = {
   greetingType: "",
@@ -382,6 +389,16 @@ export default function Home() {
   const [mode, setMode] = useState<Mode>("copy");
   const [useCase, setUseCase] = useState("listing");
   const [data, setData] = useState<FormData>(initial);
+  const isRoom = mode === "image" && useCase === "room-makeover";
+  const [roomPhoto, setRoomPhoto] = useState<File | null>(null);
+  const [roomPreview, setRoomPreview] = useState("");
+  const [roomSelection, setRoomSelection] = useState<string[]>([]);
+  useEffect(() => {
+    if (!roomPhoto) { setRoomPreview(""); return; }
+    const url = URL.createObjectURL(roomPhoto);
+    setRoomPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [roomPhoto]);
   const isGreeting = mode === "image" && ["festival-card", "greeting-card"].includes(useCase);
   const greetingType = data.greetingType || (useCase === "festival-card" ? "節日" : "早安");
   const [copied, setCopied] = useState(false);
@@ -511,6 +528,16 @@ export default function Home() {
   }, [data, profileReady]);
 
   const prompt = useMemo(() => {
+    if (isRoom) {
+      if (!roomPhoto || !roomSelection.length) return "請先選擇一張空間照片與至少一個變裝選項。";
+      return joinPromptSections(
+        "請把我一併附上的原始室內照片作為唯一基準；若未附圖，先要求補圖，不生成替代空間。",
+        "先辨識可見的牆面、門窗、梁柱、固定設備、走道、地板與消失點，再按所選項目編修。看不到或無法判定的區域不猜測。",
+        "【保留原始空間】keep original room layout；unchanged wall structure；maintain original window and door positions；same camera angle and perspective。保留原始構圖、牆面結構、門窗位置、固定設施與空間比例；若選修改角度，只允許原機位的輕微校正。",
+        "【本次變裝】\n" + roomEdits.filter(([label]) => roomSelection.includes(label)).map(([label, instruction]) => label + "：" + instruction).join("\n"),
+        "輸出前與原圖比對。若無法保留原格局或透視，停止相關修改並說明。對外刊登時，請將清空或加家具的結果標示為「AI 空間示意」，並保留原照對照。",
+      );
+    }
     const title = uses.find(([id]) => id === useCase)?.[1] ?? "";
     const direction =
       mode === "copy"
@@ -618,15 +645,18 @@ export default function Home() {
       imageRules,
       qrCodeRules,
     );
-  }, [mode, useCase, data, uses, isGreeting, greetingType]);
+  }, [mode, useCase, data, uses, isGreeting, greetingType, isRoom, roomPhoto, roomSelection]);
 
   async function copyPrompt() {
+    if (isRoom && (!roomPhoto || !roomSelection.length)) return;
     await navigator.clipboard.writeText(prompt);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   }
 
   function resetCurrentWork() {
+    setRoomPhoto(null);
+    setRoomSelection([]);
     setData((current) => ({
       ...initial,
       ...Object.fromEntries(
@@ -858,7 +888,34 @@ export default function Home() {
               />
             </div>
             <div className="flex flex-col">
-              {mode === "image" && (
+              {isRoom && (
+                <section className="order-1 mt-4 space-y-4 rounded-2xl border-2 border-black/10 bg-[#fffdf5] p-5">
+                  <h3 className="font-black">房屋空間變裝</h3>
+                  <label className="block">
+                    <span className="field-label">選擇一張室內原照</span>
+                    <Input type="file" accept="image/jpeg,image/png,image/webp" key={roomPhoto ? "selected" : "empty"} onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file && ["image/jpeg", "image/png", "image/webp"].includes(file.type)) setRoomPhoto(file);
+                    }} />
+                  </label>
+                  {roomPreview && <img src={roomPreview} alt="室內原照預覽" className="max-h-64 w-full rounded-xl object-contain" />}
+                  <fieldset className="grid gap-3 sm:grid-cols-2">
+                    <legend className="mb-2 font-bold">變裝選項（可複選）</legend>
+                    {roomEdits.map(([label, description]) => (
+                      <label key={label} className="rounded-xl border bg-white p-3">
+                        <input type="checkbox" className="mr-2" checked={roomSelection.includes(label)} onChange={(event) => {
+                          const checked = event.target.checked;
+                          setRoomSelection((current) => checked ? [...current, label] : current.filter((item) => item !== label));
+                        }} />
+                        <strong>{label}</strong>
+                        <span className="mt-1 block text-sm">{description}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+                  <p className="text-sm">照片只在本機預覽。請將原照與複製的提示詞一起交給影像 AI；本站不直接出圖。</p>
+                </section>
+              )}
+              {mode === "image" && !isRoom && (
                 <section
                   className="order-1 mt-4 rounded-2xl border-2 border-black/10 bg-[#fffdf5] p-5"
                 >
@@ -1373,6 +1430,7 @@ export default function Home() {
               <div className="border-t-2 border-[#e00000]/20 bg-[#ffc1ce] p-4 md:p-5">
                 <Button
                   onClick={copyPrompt}
+                  disabled={isRoom && (!roomPhoto || !roomSelection.length)}
                   className="h-12 w-full rounded-xl border-2 border-[#111111] bg-[#e00000] text-base font-black text-white shadow-[0_4px_0_#ffd633] hover:bg-[#c90000]"
                 >
                   {copied ? (
