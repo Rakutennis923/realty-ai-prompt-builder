@@ -68,8 +68,8 @@ const imageUses = [
   ["new-listing", "新物件開箱海報"],
   ["personal-brand", "個人品牌＋物件海報"],
   ["festival-card", "節日賀圖"],
-  ["room-makeover", "房屋空間變裝"],
   ["greeting-card", "問候圖卡"],
+  ["room-makeover", "房屋空間變裝"],
 ] as const;
 
 const portraitUses = [
@@ -316,12 +316,18 @@ const portraitSmileDirections: Record<string, string> = {
   沉穩不笑: "嘴唇自然閉合，表情沉穩有精神，不嚴肅僵硬。",
 };
 
-const roomEdits = [
-  ["修改角度", "只做輕微水平旋轉與垂直線校正，不換機位、視角或焦段，不補出畫面外空間。"],
-  ["調整光線", "自然調整曝光、白平衡和陰影，不增設光源、門窗或更換窗外景觀。"],
-  ["清光雜物", "清除可移動的雜物；保留固定櫃體、冷氣、衛浴與裝置。被遮住且無法辨識的結構不得猜測。"],
-  ["生成家具", "加入符合空間比例的可移動家具，保留門扇開啟範圍、窗戶與走道；不得新增固定隔間或裝修。"],
-] as const;
+const roomOptions: Record<string, string[]> = {
+  修改角度: ["低角度微仰拍", "高角度俯拍", "角落廣角視角", "正面平視"],
+  調整光線: ["日式風", "現代風", "美式風"],
+  清光雜物: [],
+  生成家具: ["床組", "沙發", "茶几", "電視牆", "餐桌椅組", "廚具"],
+};
+const roomRules: Record<string, string> = {
+  修改角度: "僅在原照足以支持時模擬指定視角，不補造看不到的空間；無法可靠重現時保留原視角並說明。",
+  調整光線: "調整曝光、陰影與白平衡，使畫面明亮、柔和、均勻；選定風格只影響光感和色溫，不改裝潢或增設光源。",
+  清光雜物: "先辨別空間用途，再清除可移動雜物；保留固定櫃體、冷氣、衛浴與裝置。被遮住且無法辨識的結構不得猜測。",
+  生成家具: "先辨別空間用途、方位、尺度與動線，將所選家具放在最合適的位置與方向；不適合就省略並說明，不阻擋門窗與走道。電視牆與廚具僅作配置示意，不拆改牆面、固定設備或管線。",
+};
 const greetingTypes = ["節日", "早安", "日安", "晚安", "生日"];
 const initial: FormData = {
   greetingType: "",
@@ -390,15 +396,9 @@ export default function Home() {
   const [useCase, setUseCase] = useState("listing");
   const [data, setData] = useState<FormData>(initial);
   const isRoom = mode === "image" && useCase === "room-makeover";
-  const [roomPhoto, setRoomPhoto] = useState<File | null>(null);
-  const [roomPreview, setRoomPreview] = useState("");
   const [roomSelection, setRoomSelection] = useState<string[]>([]);
-  useEffect(() => {
-    if (!roomPhoto) { setRoomPreview(""); return; }
-    const url = URL.createObjectURL(roomPhoto);
-    setRoomPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [roomPhoto]);
+  const [roomDetails, setRoomDetails] = useState<Record<string, string[]>>({});
+  const roomReady = roomSelection.length > 0 && (!roomSelection.includes("生成家具") || Boolean(roomDetails["生成家具"]?.length));
   const isGreeting = mode === "image" && ["festival-card", "greeting-card"].includes(useCase);
   const greetingType = data.greetingType || (useCase === "festival-card" ? "節日" : "早安");
   const [copied, setCopied] = useState(false);
@@ -529,13 +529,16 @@ export default function Home() {
 
   const prompt = useMemo(() => {
     if (isRoom) {
-      if (!roomPhoto || !roomSelection.length) return "請先選擇一張空間照片與至少一個變裝選項。";
+      if (!roomReady) return "請選擇變裝項目；若選生成家具，請至少勾選一種家具。";
       return joinPromptSections(
         "請把我一併附上的原始室內照片作為唯一基準；若未附圖，先要求補圖，不生成替代空間。",
         "先辨識可見的牆面、門窗、梁柱、固定設備、走道、地板與消失點，再按所選項目編修。看不到或無法判定的區域不猜測。",
-        "【保留原始空間】keep original room layout；unchanged wall structure；maintain original window and door positions；same camera angle and perspective。保留原始構圖、牆面結構、門窗位置、固定設施與空間比例；若選修改角度，只允許原機位的輕微校正。",
-        "【本次變裝】\n" + roomEdits.filter(([label]) => roomSelection.includes(label)).map(([label, instruction]) => label + "：" + instruction).join("\n"),
-        "輸出前與原圖比對。若無法保留原格局或透視，停止相關修改並說明。對外刊登時，請將清空或加家具的結果標示為「AI 空間示意」，並保留原照對照。",
+        "【保留原始空間】保留原始格局、牆面結構、門窗位置、固定設備與空間比例。未選修改角度時，維持原相機視角與透視。",
+        "【本次變裝】\n" + Object.keys(roomOptions).filter((label) => roomSelection.includes(label)).map((label) => {
+          const choices = roomDetails[label] ?? roomOptions[label].slice(0, 1);
+          return label + "：" + (choices.length ? choices.join("、") + "。" : "") + roomRules[label];
+        }).join("\n"),
+        "輸出前比對原圖。每張成品角落都須直接加上「AI生成圖示僅供參考」，字體可小，但須高對比、清晰可讀並留出邊距；不得只在回覆文字中標示。",
       );
     }
     const title = uses.find(([id]) => id === useCase)?.[1] ?? "";
@@ -645,17 +648,17 @@ export default function Home() {
       imageRules,
       qrCodeRules,
     );
-  }, [mode, useCase, data, uses, isGreeting, greetingType, isRoom, roomPhoto, roomSelection]);
+  }, [mode, useCase, data, uses, isGreeting, greetingType, isRoom, roomReady, roomSelection, roomDetails]);
 
   async function copyPrompt() {
-    if (isRoom && (!roomPhoto || !roomSelection.length)) return;
+    if (isRoom && !roomReady) return;
     await navigator.clipboard.writeText(prompt);
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
   }
 
   function resetCurrentWork() {
-    setRoomPhoto(null);
+    setRoomDetails({});
     setRoomSelection([]);
     setData((current) => ({
       ...initial,
@@ -891,28 +894,39 @@ export default function Home() {
               {isRoom && (
                 <section className="order-1 mt-4 space-y-4 rounded-2xl border-2 border-black/10 bg-[#fffdf5] p-5">
                   <h3 className="font-black">房屋空間變裝</h3>
-                  <label className="block">
-                    <span className="field-label">選擇一張室內原照</span>
-                    <Input type="file" accept="image/jpeg,image/png,image/webp" key={roomPhoto ? "selected" : "empty"} onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      if (file && ["image/jpeg", "image/png", "image/webp"].includes(file.type)) setRoomPhoto(file);
-                    }} />
-                  </label>
-                  {roomPreview && <img src={roomPreview} alt="室內原照預覽" className="max-h-64 w-full rounded-xl object-contain" />}
+                  <p className="text-sm">複製提示詞後，請在影像 AI 一併附上室內原照。</p>
                   <fieldset className="grid gap-3 sm:grid-cols-2">
                     <legend className="mb-2 font-bold">變裝選項（可複選）</legend>
-                    {roomEdits.map(([label, description]) => (
-                      <label key={label} className="rounded-xl border bg-white p-3">
+                    {Object.entries(roomOptions).map(([label, options]) => (
+                      <div key={label} className="rounded-xl border bg-white p-3">
+                        <label>
                         <input type="checkbox" className="mr-2" checked={roomSelection.includes(label)} onChange={(event) => {
                           const checked = event.target.checked;
                           setRoomSelection((current) => checked ? [...current, label] : current.filter((item) => item !== label));
                         }} />
                         <strong>{label}</strong>
-                        <span className="mt-1 block text-sm">{description}</span>
-                      </label>
+                        </label>
+                        {roomSelection.includes(label) && options.length > 0 && (label === "生成家具" ? (
+                          <fieldset className="mt-2 flex flex-wrap gap-2">
+                            <legend>家具（可複選）</legend>
+                            {options.map((item) => (
+                              <label key={item} className="rounded border p-1">
+                                <input type="checkbox" className="mr-1" checked={roomDetails[label]?.includes(item) ?? false} onChange={(event) => {
+                                  const checked = event.target.checked;
+                                  setRoomDetails((old) => ({ ...old, [label]: checked ? [...(old[label] ?? []), item] : (old[label] ?? []).filter((value) => value !== item) }));
+                                }} />{item}
+                              </label>
+                            ))}
+                          </fieldset>
+                        ) : (
+                          <select aria-label={label === "修改角度" ? "拍攝視角" : "光線風格"} className="mt-2 w-full rounded border bg-white p-2" value={roomDetails[label]?.[0] ?? options[0]} onChange={(event) => setRoomDetails((old) => ({ ...old, [label]: [event.target.value] }))}>
+                            {options.map((item) => <option key={item}>{item}</option>)}
+                          </select>
+                        ))}
+                        <p className="mt-1 text-sm">{roomRules[label]}</p>
+                      </div>
                     ))}
                   </fieldset>
-                  <p className="text-sm">照片只在本機預覽。請將原照與複製的提示詞一起交給影像 AI；本站不直接出圖。</p>
                 </section>
               )}
               {mode === "image" && !isRoom && (
@@ -1430,7 +1444,7 @@ export default function Home() {
               <div className="border-t-2 border-[#e00000]/20 bg-[#ffc1ce] p-4 md:p-5">
                 <Button
                   onClick={copyPrompt}
-                  disabled={isRoom && (!roomPhoto || !roomSelection.length)}
+                  disabled={isRoom && !roomReady}
                   className="h-12 w-full rounded-xl border-2 border-[#111111] bg-[#e00000] text-base font-black text-white shadow-[0_4px_0_#ffd633] hover:bg-[#c90000]"
                 >
                   {copied ? (
