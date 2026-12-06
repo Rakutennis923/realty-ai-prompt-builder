@@ -324,7 +324,7 @@ const roomOptions: Record<string, string[]> = {
 };
 const roomRules: Record<string, string> = {
   修改角度: "以原照為基準，模擬移動相機並生成一張所選新視角的示意圖。低角度降低機位微仰；高角度提高機位朝下；不得拉寬空間。新圖須有可辨識的透視變化，不只裁切或旋轉。若原照有未拍到的區域，縮小變換幅度或避開未知區域，不要求補拍，也不虛構結構。若只選修改角度，所有原有家具、家電及物件都維持原位。",
-  調整光線: "調整曝光、陰影與白平衡，使畫面明亮、柔和、均勻；選定風格只影響光感和色溫，不改裝潢或增設光源。",
+  調整光線: "均衡曝光、提亮暗部、保留高光細節，讓空間明亮柔和且清楚。依所選風格同時調整色調、飽和度與對比，不可只加亮。只做光線與色彩分級，不改變實際材質、裝潢或增設光源。",
   清光雜物: "先區分固定設備與可移動物品。清除所有可移動雜物及舊家具，例如桌椅、沙發、床架、活動層架、地毯和裝飾；不得殘留或補入替代品。保留固定櫃體、冷氣、衛浴與裝置；被遮住且無法辨識的結構不得猜測。若同時選生成家具，先清空，再只加入這次勾選的新家具。",
   生成家具: "先依原照辨認空間用途、出入口、門扇開啟方向、窗戶、現有設備和可用尺度，再為勾選項目重新設計尺寸、造型、朝向與位置，不照搬舊擺法或套固定樣板。依台灣住宅日常使用動線配置：客廳沙發朝向可用的電視面，茶几留通道；餐桌靠近廚房並保留拉椅空間；床頭優先靠實牆並保留通往衣櫃與房門的空間；廚具沿既有水電及工作面安排。只加入有勾選且適合現場的項目，不擋門窗、採光或走道；不適合就省略並說明。電視牆與廚具僅做配置示意，不拆改牆面、固定設備或管線。",
 };
@@ -537,7 +537,12 @@ export default function Home() {
         "【複選執行順序】只執行勾選項目，依序確認視角、清除舊物、配置新家具、統一光線，最後加註標示。保留真實結構優先於換角度或家具配置；單純調光不改動物件。清空與布置同選時，清空只針對原照的可移動舊物，不移除這次新放的家具。",
         "【本次變裝】\n" + Object.keys(roomOptions).filter((label) => roomSelection.includes(label)).map((label) => {
           const choices = roomDetails[label] ?? roomOptions[label].slice(0, 1);
-          return label + "：" + (choices.length ? choices.join("、") + "。" : "") + roomRules[label];
+          const lightGrade = label === "調整光線" ? ({
+            日式風: "偏暖的米白與淡木色，低飽和、柔和低對比，陰影輕淡但保留層次。",
+            現代風: "中性微冷的灰白色調，低至中等飽和，白色乾淨、灰階清楚，維持適中對比，避免泛藍。",
+            美式風: "暖奶油與琥珀色調，中等飽和，木色與暖色較濃郁；加深中間調對比，陰影保留細節，不整張偏黃。",
+          } as Record<string, string>)[choices[0]] ?? "" : "";
+          return label + "：" + (choices.length ? choices.join("、") + "。" : "") + roomRules[label] + lightGrade;
         }).join("\n"),
         roomSelection.includes("清光雜物") &&
           "【加交清空前後比較圖】左右等大並排：左欄直接放原照，標示「AI清空前照片」；右欄放清空後畫面（尚未配置新家具），標示「清空後照片」。下方逐字標示「此為AI清空生成比較圖,請以現況為準」。",
@@ -808,14 +813,20 @@ export default function Home() {
                       : "選擇人像修改情境／使用用途"}
                 </p>
                 <p className="usecase-count mt-1 text-xs text-[#666666]">
-                  目前共有 {uses.length} 種，點選一項即可套用
+                  目前共有 {uses.length} 種，選擇一項即可套用
                 </p>
               </div>
               <span className="usecase-selected shrink-0 rounded-full bg-[#ffd633] px-2.5 py-1 text-[10px] font-bold text-[#171717]">
                 已選：{uses.find(([id]) => id === useCase)?.[1]}
               </span>
             </div>
-            <div className="grid max-h-52 grid-cols-2 gap-1.5 overflow-y-auto rounded-2xl border-2 border-black/10 bg-[#f2f2f2] p-2 sm:grid-cols-3">
+            <label className="block sm:hidden">
+              <span className="sr-only">情境選項</span>
+              <select value={useCase} onChange={(event) => setUseCase(event.target.value)} className="h-11 w-full rounded-xl border-2 border-black/15 bg-white px-3 text-base text-[#171717]">
+                {uses.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+              </select>
+            </label>
+            <div className="hidden max-h-52 grid-cols-3 gap-1.5 overflow-y-auto rounded-2xl border-2 border-black/10 bg-[#f2f2f2] p-2 sm:grid">
               {uses.map(([id, name], index) => (
                 <button
                   key={id}
@@ -892,7 +903,7 @@ export default function Home() {
                       ? "請貼上本次文案需要的真實資料。\n物件文案可提供物件基本資料、特色與可拍攝畫面；個人品牌文案可提供服務區域、年資、專長、客群、真實案例或團隊制度。"
                     : "請在這裡貼上完整物件資料，並包含經紀業及經紀人資料。\n例如：物件名稱、地點、總價、坪數、格局、樓層、屋齡、車位、特色、生活機能、交通條件及應揭露事項等。"
                 }
-                className="min-h-72 rounded-2xl border-2 border-black/15 bg-white p-4 leading-7 text-[#171717] placeholder:text-[#777777] md:min-h-80"
+                className="h-32 min-h-32 rounded-2xl border-2 border-black/15 bg-white p-4 leading-7 text-[#171717] placeholder:text-xs placeholder:leading-5 placeholder:text-[#777777] sm:h-auto sm:min-h-72 sm:placeholder:text-sm sm:placeholder:leading-7 md:min-h-80"
               />
             </div>
             <div className="flex flex-col">
@@ -928,7 +939,12 @@ export default function Home() {
                             {options.map((item) => <option key={item}>{item}</option>)}
                           </select>
                         ))}
-                        <p className="mt-1 text-sm">{roomRules[label]}</p>
+                        <p className="mt-1 text-sm">{({
+                          修改角度: "依原照換視角，格局不變。",
+                          調整光線: "均勻提亮，依風格調色。",
+                          清光雜物: "移除可移動物品，保留固定設備。",
+                          生成家具: "依格局配置，不擋門窗與走道。",
+                        } as Record<string, string>)[label]}</p>
                       </div>
                     ))}
                   </fieldset>
