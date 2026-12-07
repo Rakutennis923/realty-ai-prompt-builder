@@ -32,16 +32,15 @@ type FormData = Record<string, string>;
 const copyUses = [
   ["listing", "標準物件銷售文"],
   ["facebook", "Facebook吸睛貼文"],
-  ["titles", "物件標題生成"],
   ["audiences", "同物件、不同客群"],
   ["lifestyle", "生活情境式文案"],
-  ["video", "30秒看屋短影音"],
+  ["video", "30秒看屋短影音（腳本）"],
+  ["video-copy", "30秒看屋短影音（文案）"],
   ["brand-positioning", "個人品牌定位"],
   ["self-introduction", "個人簡介／自我介紹"],
   ["knowledge", "專業知識分享"],
   ["service-story", "成交故事／服務案例"],
   ["local-expert", "在地生活圈專家"],
-  ["brand-calendar", "個人品牌內容月曆"],
   ["manager-view", "主管觀點／帶人理念"],
   ["recruiting", "團隊文化／人才招募"],
 ] as const;
@@ -83,23 +82,15 @@ const portraitUses = [
   ["formal-event", "正式禮服／會場造型"],
 ] as const;
 
-const visualStyleOptions = [
-  "專業",
-  "溫馨",
-  "現代",
-  "清楚",
-  "可信任",
-  "科技",
-] as const;
-
-const colorOptions = [
-  "紅",
-  "綠＋黃",
-  "深藍色＋金／古銅",
-  "黑灰＋明亮霓虹",
-  "自訂",
-] as const;
-
+const visualStyleOptions = ["專業", "溫馨", "現代", "科技", "強烈", "強化特色"] as const;
+const colorOptions: Record<string, string> = {
+  喜氣: "紅／黑（以紅為主、黑為輔，亮紅作點綴）",
+  經典: "深藍色為主、古銅為輔、金色點綴",
+  "住宅 / 家庭換屋": "深森綠＋暖米白＋大地棕",
+  "中高端社區 / 品牌形象": "海軍藍＋純白＋香檳金",
+  "豪宅 / 精品建案": "曜石黑／深炭灰＋柔霧白＋霧金",
+  醒目高辨識度: "正紅／亮橘＋純白＋深灰",
+};
 const callToActionOptions = [
   "自動設計（依物件特色變化）",
   "喜歡就出價，成家的事交給我",
@@ -116,14 +107,13 @@ const copyDirections: Record<string, string> = {
     "根據本次提供的物件資料，撰寫一篇適合591刊登的物件介紹。依序包含：短標題、物件基本資料、3～5項特色、預約看屋邀請。語氣專業親切，段落簡短，全文約350字。",
   facebook:
     "將本次提供的物件資料寫成Facebook售屋貼文。第一句從目標客群的居住需求切入，再呈現3個有資料支持的賣點，最後引導私訊預約。約250字，適量使用表情符號，避免整篇都是驚嘆號與促銷口號。",
-  titles:
-    "根據本次提供的物件資料，產出12個售屋標題，每個不超過18個中文字。分成『特色直述』『生活感受』『需求解決』三組。每個標題聚焦一個主要賣點，不使用沒有依據的最低價、唯一、秒殺等字眼。",
   audiences:
     "根據本次提供的物件資料，分別寫出首購族、換屋家庭、退休自住三種文案，每篇150字。先判斷物件有哪些已知條件能回應各客群需求；若資料不足以支持某種訴求，請指出，不要硬套。",
   lifestyle:
     "把本次提供的物件資料改寫成有生活畫面的售屋文，約250字。選用已確認的空間特色，描述可能的日常使用情境，讓讀者理解『這個特色對生活有什麼幫助』。假想情境不可寫成屋主真實故事，也不可增加不存在的設備或景觀。",
   video:
     "根據本次提供的物件資料與可拍攝畫面，製作30秒直式影片腳本。用表格列出秒數、畫面、運鏡、口白、字幕。前3秒突出主要特色，中段介紹3個重點，最後邀請預約；每句字幕不超過15字。",
+  "video-copy": "撰寫約30秒可直接朗讀的看屋口播文案。開頭用已知特色吸引注意，中段自然說出2～3項已確認的賣點，結尾邀請預約看屋。只輸出完整口播稿，不加分鏡、秒數、運鏡、字幕表或拍攝指令。",
   "brand-positioning":
     "根據本次提供的服務區域、年資、專長、個性、客群與真實服務案例，提出3個品牌定位方向。每個方向包含：一句話定位、主要服務對象、3項可證明的特色、適合的文字語氣。避免人人都能套用的空泛形容。",
   "self-introduction":
@@ -134,8 +124,6 @@ const copyDirections: Record<string, string> = {
     "根據本次提供的真實案例，包括客戶需求、遇到的困難、處理方式與最後結果，寫一篇350字的服務故事。重點呈現如何協助客戶判斷與解決問題，結尾分享一項心得。保護客戶隱私，不虛構對話，不加入未提供的成交金額與成效。",
   "local-expert":
     "根據本次提供的服務區域、實際走訪筆記與已確認資料，寫一篇在地生活觀察，包含生活特色、居住時要留意的地方，以及看屋時值得確認的問題。語氣自然、有觀察力，避免寫成觀光介紹或一味吹捧。",
-  "brand-calendar":
-    "根據本次提供的服務區域、主要客群與個人特色，規劃4週、每週3篇的社群內容，涵蓋專業知識、服務故事、在地生活與個人日常。以表格列出主題、開場句、需要準備的真實素材、互動問題；尚未提供的經歷只列為待補素材。",
   "manager-view":
     "將本次提供的帶人或處理案件真實經驗，寫成300字的主管觀點貼文。結構為『具體事件→我的處理→學到的事→給夥伴的鼓勵』。展現承擔、方法與同理心，避免說教及空泛勵志。",
   recruiting:
@@ -143,9 +131,9 @@ const copyDirections: Record<string, string> = {
 };
 
 const copyRoles: Record<string, string> = {
+  "video-copy": "你是一位熟悉台灣房地產的短影音文案撰稿人。",
   video: "你是一位熟悉台灣房地產的房仲短影音企劃。",
   "brand-positioning": "你是一位熟悉台灣房仲業的個人品牌顧問。",
-  "brand-calendar": "你是一位熟悉台灣房仲業的社群內容企劃。",
   "manager-view": "你是一位擅長整理管理經驗的房仲內容企劃。",
   recruiting: "你是一位熟悉台灣房仲業的招募文案企劃。",
 };
@@ -346,9 +334,8 @@ const initial: FormData = {
   license: "(99)桃市經字第001151號",
   size: "直式4:5（1080×1350，社群貼文）",
   customSize: "",
-  style: "專業、溫馨、現代、清楚、可信任",
-  colors: "紅",
-  customColors: "",
+  style: "專業",
+  colors: "喜氣",
   callToAction: "自動設計（依物件特色變化）",
   customCallToAction: "",
   photoAdjust: "自然明亮",
@@ -407,16 +394,6 @@ export default function Home() {
     mode === "copy" ? copyUses : mode === "image" ? imageUses : portraitUses;
   const setField = (key: string, value: string) =>
     setData((old) => ({ ...old, [key]: value }));
-  const toggleStyle = (style: string) => {
-    const selected = data.style
-      .split("、")
-      .map((item) => item.trim())
-      .filter(Boolean);
-    const next = selected.includes(style)
-      ? selected.filter((item) => item !== style)
-      : [...selected, style];
-    setField("style", next.join("、"));
-  };
   const changeMode = (value: string) => {
     const next = value as Mode;
     setMode(next);
@@ -600,10 +577,7 @@ export default function Home() {
       data.size === "自訂尺寸"
         ? data.customSize.trim() || "自訂尺寸（待輸入）"
         : data.size || "直式4:5（1080×1350）";
-    const resolvedColors =
-      data.colors === "自訂"
-        ? data.customColors.trim() || "自訂配色（待輸入）"
-        : data.colors || "依物件照片與品牌識別協調配色";
+    const resolvedColors = (colorOptions[data.colors] ?? colorOptions["喜氣"]) + "。採 60% 主色＋30% 輔助色＋10% 點綴色；維持高明暗對比與文字可讀性，依物件定位及房產客群對色彩的心理預期安排色彩，不任意改動原照。";
     const resolvedCallToAction =
       data.callToAction === "自訂"
         ? data.customCallToAction.trim() || "不放行動標語"
@@ -846,9 +820,7 @@ export default function Home() {
                 <h3 className="font-black text-[#171717]">
                   {mode === "portrait"
                     ? "輸入人像修改需求"
-                    : mode === "copy"
-                      ? "輸入本次文案資料"
-                      : "貼上物件資料"}
+                    : "輸入物件資料"}
                 </h3>
                 <p className="text-xs text-[#666666]">
                   {mode === "portrait"
@@ -885,7 +857,7 @@ export default function Home() {
                   ? "請務必在使用提示詞時上傳清晰本人照片"
                   : mode === "copy"
                     ? "請只輸入本次要使用的真實資料"
-                    : "請一定要在此輸入經紀業及經紀人"}
+                    : <span className="text-[70%]">請一定要在此輸入經紀業及經紀人</span>}
               </div>
               <Textarea
                 id="source-data"
@@ -949,7 +921,6 @@ export default function Home() {
                     <span className="step">3</span>
                     <div>
                       <h3 className="font-black text-[#171717]">圖像輸出規格</h3>
-                      <p className="text-xs text-[#666666]">設定尺寸、風格、配色與照片調整方式</p>
                     </div>
                   </div>
                   {isGreeting && (
@@ -993,13 +964,13 @@ export default function Home() {
                         <SelectContent>
                           {[
                             "正方形1:1（1080×1080，社群貼文）",
-                            "直式4:5（1080×1350，社群貼文）",
-                            "直式3:4（900×1200，一般海報）",
-                            "直式9:16（1080×1920，限動／短影音封面）",
                             "橫式16:9（1920×1080，簡報／影片封面）",
                             "橫式3:2（1500×1000，網站圖片）",
                             "橫式4:3（1600×1200，一般橫式海報）",
                             "橫式2:1（1600×800，網站橫幅／社群廣告）",
+                            "直式4:5（1080×1350，社群貼文）",
+                            "直式3:4（900×1200，一般海報）",
+                            "直式9:16（1080×1920，限動／短影音封面）",
                             "自訂尺寸",
                           ].map((item) => (
                             <SelectItem key={item} value={item}>
@@ -1019,67 +990,18 @@ export default function Home() {
                         />
                       )}
                     </label>
-                    <div>
+                    <label>
                       <span className="field-label">視覺風格</span>
-                      <details className="multi-select relative">
-                        <summary className="flex h-11 cursor-pointer items-center justify-between rounded-xl border border-black/15 bg-white px-3 text-sm text-[#171717]">
-                          <span className="truncate">
-                            {data.style || "請選擇視覺風格"}
-                          </span>
-                        </summary>
-                        <div className="absolute left-0 right-0 z-30 mt-1 grid gap-1 rounded-xl border border-black/15 bg-white p-2 shadow-xl">
-                          {visualStyleOptions.map((item) => {
-                            const selected = data.style
-                              .split("、")
-                              .includes(item);
-                            return (
-                              <button
-                                key={item}
-                                type="button"
-                                onClick={() => toggleStyle(item)}
-                                className={`flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition ${selected ? "bg-[#fff3a6] font-bold text-[#171717]" : "text-[#454545] hover:bg-[#f3f3f3]"}`}
-                              >
-                                <span className={`grid size-5 place-items-center rounded border ${selected ? "border-[#e00000] bg-[#e00000] text-white" : "border-black/20 bg-white"}`}>
-                                  {selected && <Check className="size-3.5" />}
-                                </span>
-                                {item}
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </details>
-                      <p className="mt-1.5 text-[11px] text-[#666666]">
-                        可複選，再次點選即可取消
-                      </p>
-                    </div>
-                    <div>
+                      <select value={data.style} onChange={(e) => setField("style", e.target.value)} className="h-11 w-full rounded-xl border border-black/15 bg-white px-3 text-base">
+                        {visualStyleOptions.map((item) => <option key={item}>{item}</option>)}
+                      </select>
+                    </label>
+                    <label>
                       <span className="field-label">品牌配色</span>
-                      <Select
-                        value={data.colors}
-                        onValueChange={(value) => setField("colors", value)}
-                      >
-                        <SelectTrigger className="h-11 w-full rounded-xl border-black/15 bg-white text-[#171717]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {colorOptions.map((item) => (
-                            <SelectItem key={item} value={item}>
-                              {item}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      {data.colors === "自訂" && (
-                        <Input
-                          value={data.customColors}
-                          onChange={(e) =>
-                            setField("customColors", e.target.value)
-                          }
-                          placeholder="請輸入自訂配色"
-                          className="mt-2 border-black/15 bg-white text-[#171717]"
-                        />
-                      )}
-                    </div>
+                      <select value={data.colors} onChange={(e) => setField("colors", e.target.value)} className="h-11 w-full rounded-xl border border-black/15 bg-white px-3 text-base">
+                        {Object.keys(colorOptions).map((item) => <option key={item}>{item}</option>)}
+                      </select>
+                    </label>
                     <div>
                       <span className="field-label">行動標語</span>
                       <Select
