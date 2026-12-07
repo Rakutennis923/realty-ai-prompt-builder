@@ -177,7 +177,7 @@ const imageDirections: Record<string, string> = {
   "new-listing":
     "以「新物件開箱」或指定標題營造揭曉感，突出一項已核實的物件特色。",
   "personal-brand":
-    "以物件為主；有提供人物原照時，人物占比不超過25%。",
+    "以物件為主，人物作為品牌識別。",
 };
 
 const portraitDirections: Record<string, string> = {
@@ -596,8 +596,18 @@ export default function Home() {
       );
     }
 
-    const imageSpec = `【本次設計設定】\n尺寸比例：${resolvedSize}\n視覺風格：${data.style || "專業、現代、清楚、可信任"}\n品牌色：${resolvedColors}\n行動標語：${resolvedCallToAction}\n物件照片微調：${data.photoAdjust}\n人物照片修飾：${data.portraitRetouch}\n字體：${data.fontStyle}`;
-    const imageRules = `【製圖限制】\n物件、人物、地圖、捷運圖、地標與周邊景物只可用對應的實際附件；缺哪類就省略哪類，不得生成、重畫、用示意圖替代或預留位置。沒有照片時只用純色、抽象裝飾及已核實文字。物件照只按設定微調曝光與色彩，不改建築、格局、比例、固定設施、屋況、景觀及周邊。人物風格僅可套用在已上傳的人像；選「無人物照片」則省略人物。\n物件資料內的標語一律不採用；只按上方行動標語設定放一句，不重複、不混入其他標語；選定或自訂的標語若與事實或法規衝突就省略。`;
+    const retouch = data.portraitRetouch;
+    const beauty = retouch === "自然美肌" || retouch === "專業形象修飾";
+    const portraitBrief = retouch === "無人物照片"
+      ? "不放人物。"
+      : "未附人像就省略，不生成替代人物。若有原照，" + (beauty
+        ? "男性帥氣有精神、女性亮麗有氣質，保留約七分相似及本人辨識度；" +
+          (retouch === "自然美肌" ? "自然美白提亮、柔和磨皮，修淡瑕疵；" : "加強美白與磨皮，精修五官立體感與輪廓，呈現專業形象；") +
+          "從頭延伸至膝部附近，呈現四分之三身，自然比例。"
+        : "依「" + retouch + "」處理。") +
+        (isGreeting ? "" : "人物置於側邊或角落，約占版面15%～25%，依版面微調；不遮擋物件照片與重點資料，物件仍是主角。");
+    const imageSpec = `【本次設計設定】\n尺寸比例：${resolvedSize}\n視覺風格：${data.style || "專業、現代、清楚、可信任"}\n品牌色：${resolvedColors}\n行動標語：${resolvedCallToAction}\n物件照片微調：${data.photoAdjust}\n人物照片修飾：${portraitBrief}\n字體：${data.fontStyle}`;
+    const imageRules = `【製圖限制】\n物件、地圖、捷運圖、地標與周邊景物只可用對應的實際附件；缺哪類就省略哪類，不得生成、重畫、用示意圖替代或預留位置。沒有照片時只用純色、抽象裝飾及已核實文字。物件照只按設定微調曝光與色彩，不改建築、格局、比例、固定設施、屋況、景觀及周邊。\n物件資料內的標語一律不採用；只按上方行動標語設定放一句，不重複、不混入其他標語；選定或自訂的標語若與事實或法規衝突就省略。`;
     const qrCodeRules = `【QR Code】有原圖才預留安全區，生成後以獨立圖層貼原圖；只可等比例縮放與定位，禁止重畫、裁切、旋轉、變形、換色、濾鏡、壓縮、遮蓋或改留白。交付前實掃比對原碼；無法驗證就不交付。無原圖就省略。`;
 
     if (isGreeting) {
@@ -609,7 +619,7 @@ export default function Home() {
       ].filter(([, value]) => value.trim()).map(([label, value]) => `${label}：${value.trim()}`);
       return joinPromptSections(
         `製作「${title}」，類型：${greetingType}。使用台灣繁體中文，依問候類型與祝福語安排主標、配色及抽象裝飾，文字清楚易讀。`,
-        `尺寸：${resolvedSize}\n風格：${data.style}\n配色：${resolvedColors}\n字體：${data.fontStyle}\n人物照片修飾：${data.portraitRetouch}`,
+        `尺寸：${resolvedSize}\n風格：${data.style}\n配色：${resolvedColors}\n字體：${data.fontStyle}\n人物照片修飾：${portraitBrief}`,
         cardFields.length > 0 && cardFields.join("\n"),
         "姓名、電話與祝福語照原文排版，未填就省略；不自行指定節日名稱。不帶入物件資料或銷售標語。只使用實際提供的照片，不生成替代人物、地圖、地標或物件；沒有照片時只用色塊、抽象裝飾及文字。人物修飾只套用於提供的人像；若選無人物照片則省略人物。",
         qrCodeRules,
